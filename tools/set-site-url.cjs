@@ -1,6 +1,6 @@
 "use strict";
 
-// Run once the public address is known, and again if the domain changes.
+// When the public address changes, run this script and update the destination in vercel.json.
 // node tools/set-site-url.cjs <HTTPS site root, including any subdirectory>
 // Uses the current static routes: /, services.html and about.html. No upload.
 const fs = require("node:fs");
@@ -19,7 +19,7 @@ const urls = pages.map(file => absolute(file === "index.html" ? "" : file));
 const files = new Map();
 
 pages.forEach((file, i) => {
-  const html = read(file);
+  const html = read(file).replace(/<!-- site-url -->[\s\S]*?<!-- \/site-url -->\s*/, "");
   const schema = /<script type="application\/ld\+json">([\s\S]+?)<\/script>/.exec(html);
   const icon = '<link rel="icon"';
   if (!schema || !html.includes(icon)) throw new Error("Unexpected page structure in " + file);
@@ -30,18 +30,27 @@ pages.forEach((file, i) => {
   shop.image = absolute("assets/motor-winding.jpg");
   const json = JSON.stringify(shop, null, 2).replaceAll("\n", "\n  ");
 
-  // Replace our generated block so repeated runs cannot create duplicate canonicals.
   const tags = [
     '<!-- site-url -->',
     '<link rel="canonical" href="' + urls[i] + '">',
     '<meta property="og:url" content="' + urls[i] + '">',
     '<meta property="og:image" content="' + absolute("assets/hs-logo.jpg") + '">',
     '<meta property="og:image:alt" content="HariSuresh Motor Rewinding Works logo">',
-    '<!-- /site-url -->'
-  ].join("\n  ");
-  const clean = html.replace(/<!-- site-url -->[\s\S]*?<!-- \/site-url -->\s*/, "");
-  if (clean.includes('rel="canonical"')) throw new Error("Review existing canonical in " + file);
-  files.set(file, clean.replace(icon, tags + "\n  " + icon)
+  ];
+  if (file === "index.html" && base.pathname === "/") {
+    const website = {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: shop.name,
+      alternateName: "HariSuresh",
+      url: base.href,
+      publisher: { "@id": shop["@id"] }
+    };
+    tags.push('<script type="application/ld+json">', JSON.stringify(website, null, 2).replaceAll("\n", "\n  "), "</script>");
+  }
+  tags.push("<!-- /site-url -->");
+  if (html.includes('rel="canonical"')) throw new Error("Review existing canonical in " + file);
+  files.set(file, html.replace(icon, tags.join("\n  ") + "\n  " + icon)
     .replace(schema[1], () => "\n  " + json + "\n  "));
 });
 

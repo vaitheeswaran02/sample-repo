@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://harisureshmotors.vercel.app/sitemap.xml
