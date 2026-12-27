@@ -1,0 +1,112 @@
+/* Optional motion trial. The original photos and links work independently. */
+.fan-art, .directions .direction-pin { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion .service-grid, .motion .workshop.revealed, .motion .advantages .revealed { animation: none; }
+  .motion #status.open::before {
+    content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px;
+    vertical-align: 1px; border-radius: 50%; background: #7df19d;
+    animation: shop-open 2.6s ease-out infinite;
+  }
+  .motion .directions .direction-pin { display: block; }
+  .motion .directions .north { margin-left: auto; }
+  .motion .direction-pin, .motion .owner-location .icon:first-child, .motion .repair-actions .text-link .icon {
+    animation: mark-location 5s ease-in-out infinite;
+  }
+  .motion .floating::before {
+    content: ""; position: absolute; pointer-events: none; inset: 0;
+    border-radius: 50%; border: 2px solid var(--forest); opacity: 0;
+    animation: chat-ring 4.6s .4s ease-out infinite;
+  }
+  .motion .floating:hover::before, .motion .floating:focus-visible::before { animation: none; }
+  @keyframes chat-ring {
+    0% { transform: scale(1); opacity: 0; }
+    4% { opacity: .55; }
+    28%, 100% { transform: scale(1.46); opacity: 0; }
+  }
+  @keyframes shop-open {
+    0% { box-shadow: 0 0 0 0 #7df19d99; }
+    60%, 100% { box-shadow: 0 0 0 5px #7df19d00; }
+  }
+  @keyframes mark-location {
+    0%, 12%, 20%, 100% { transform: translateY(0); }
+    6% { transform: translateY(-6px); }
+    16% { transform: translateY(-2px); }
+  }
+
+  /* The small pictures all share the same sheet. Anchor effects to the objects. */
+  .motion .service-photo { position: relative; }
+  .motion .service-photo.running { animation: service-demo 2s ease-in-out; }
+  .motion .running::before, .motion .running::after, .motion .running .fan-art {
+    position: absolute; pointer-events: none;
+  }
+  @keyframes service-demo {
+    0%, 100% { scale: 1; }
+    20%, 78% { scale: 1.045; }
+  }
+
+  /* Highlight just the ring of copper inside the motor. */
+  .motion .motor.running::after {
+    content: ""; inset: 27% 16% 21% 45%; border-radius: 50%; transform: skewX(-9deg);
+    background: radial-gradient(ellipse closest-side, transparent 52%, #ff9b22 78%, #ffe69c 86%, transparent);
+    mix-blend-mode: screen; filter: drop-shadow(0 0 4px #fd8614);
+    animation: coil-light 1s ease-in-out 2;
+  }
+  @keyframes coil-light { 0%, 100% { opacity: 0; } 50% { opacity: .95; } }
+
+  /* Water falls from the spout or pump outlet. */
+  .motion :is(.tap, .pump).running::after {
+    content: ""; left: 73%; top: 88%; width: 10%; aspect-ratio: 1;
+    border-radius: 0 60% 60% 60%;
+    background: radial-gradient(circle at 35% 60%, #dbfbff 5%, #4cc9ef 24%, #0274ba 76%);
+    animation: water-drop .88s ease-in 2 both;
+  }
+  .motion .pump.running::after { left: 12%; top: 64%; }
+  @keyframes water-drop {
+    from { transform: translateY(-40%) rotate(45deg) scale(0); opacity: 0; }
+    40% { transform: translateY(10%) rotate(45deg) scale(.9); opacity: 1; }
+    82% { opacity: 1; }
+    to { transform: translateY(200%) rotate(45deg); opacity: 0; }
+  }
+
+  /* A quick spark follows the socket and the wire ends. */
+  .motion :is(.wire, .house).running::after {
+    content: ""; top: 4%; right: 7%; width: 25%; height: 36%;
+    clip-path: polygon(53% 0,100% 0,60% 41%,94% 41%,12% 100%,38% 55%,4% 55%);
+    background: linear-gradient(145deg, #fffbcf 8%, #ffc425 44%, #ec7904 83%);
+    animation: spark 1.6s ease-out both;
+  }
+  .motion .wire.running::after { top: 62%; right: 10%; }
+  @keyframes spark {
+    0%, 100% { opacity: 0; transform: scale(.4) translateY(-6px); }
+    18% { opacity: 1; transform: scale(1.14); }
+    36%, 72% { opacity: 1; transform: scale(1); }
+  }
+
+  /* Moving pressure gauge and mixer speed dial. */
+  .motion :is(.compressor, .mixer).running::after {
+    content: ""; left: 67.6%; top: 32.6%; width: 4%; height: 5.5%; border-radius: 100% 100% 25% 25%;
+    background: #cc3226; transform-origin: 50% 100%; clip-path: polygon(50% 0,100% 100%,0 100%);
+    animation: dial 1.8s ease-in-out both; margin-top: -5.5%;
+  }
+  .motion .mixer.running::after {
+    background: var(--gold); left: 47.6%; top: 75.5%; height: 6.5%; margin-top: -6.5%;
+  }
+  @keyframes dial {
+    0%, 100% { opacity: 0; transform: rotate(-62deg); }
+    15% { opacity: 1; }
+    46% { transform: rotate(49deg); }
+    64%, 78% { opacity: 1; transform: rotate(37deg); }
+  }
+
+  /* Only the blades turn. The guard, support, and motor housing stay still. */
+  .motion .running .fan-art {
+    display: block; inset: 0; width: 100%; height: 100%; border-radius: inherit;
+    animation: fan-visible 2s ease both;
+  }
+  .motion .tablefan .rotor { transform-origin: 150px 115px; }
+  .motion .ceiling .rotor { transform-origin: 0 0; }
+  .motion .running .rotor { animation: spin-blades 2s cubic-bezier(.42,0,.52,1); }
+  @keyframes fan-visible { 0%, 100% { opacity: 0; } 9%, 91% { opacity: 1; } }
+  @keyframes spin-blades { to { transform: rotate(720deg); } }
+}

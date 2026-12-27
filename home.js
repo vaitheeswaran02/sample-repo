@@ -58,7 +58,7 @@ document.querySelectorAll(".hero-art, .gallery").forEach(carousel => {
   function schedule() {
     clearTimeout(timer);
     if (playing && !document.hidden && !touchStart) {
-      timer = setTimeout(() => showPhoto(index + 1), 6500);
+      timer = setTimeout(() => showPhoto(index + 1), 4000);
     }
   }
 
@@ -131,6 +131,35 @@ document.querySelectorAll(".hero-art, .gallery").forEach(carousel => {
   }
   setPlaying(playing);
 });
+
+// Reveal the About Us sections once. The original text stays visible without JavaScript.
+const sections = document.querySelectorAll(".about-page [data-reveal]");
+if (sections.length && "IntersectionObserver" in window) {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const section = entry.target;
+      observer.unobserve(section);
+      if (reduceMotion.matches) continue;
+      section.classList.add("revealed");
+      const counters = [...section.querySelectorAll("[data-count]")].map(node => ({
+        node, value: Number(node.textContent)
+      }));
+      if (!counters.length) continue;
+
+      const start = performance.now();
+      function count(now) {
+        const progress = reduceMotion.matches ? 1 : Math.min(1, Math.max(0, now - start) / 900);
+        const eased = 1 - (1 - progress) ** 3;
+        for (const {node, value} of counters) node.textContent = Math.round(value * eased);
+        if (progress < 1) requestAnimationFrame(count);
+      }
+      requestAnimationFrame(count);
+    }
+  }, { threshold: 0.1 });
+  sections.forEach(section => observer.observe(section));
+}
 
 // Use the shop's local time, including on devices outside India.
 const shopTime = new Intl.DateTimeFormat("en-GB", {
