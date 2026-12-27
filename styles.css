@@ -433,7 +433,7 @@ h1 span { color: var(--gold); }
 .reviews .stars { gap: 3px; }
 .reviews .star { width: 19px; height: 19px; }
 .reviews blockquote { margin: 12px 0 16px; font-size: 19px; line-height: 1.5; letter-spacing: -.012em; }
-.map-title > span { font-size: 15px; letter-spacing: 0; margin: -7px 0 5px; }
+.map-title > span { padding-inline: 16px; text-align: center; text-wrap: balance; font-size: 15px; letter-spacing: 0; margin: -7px 0 5px; }
 @media (max-width: 1080px) {
   .years a { font-size: 14px; }
   .feedback h2 { font-size: 32px; }
