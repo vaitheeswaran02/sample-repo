@@ -188,7 +188,7 @@ if (document.querySelector(".visit")) {
   mapButton.hidden = false;
   mapButton.addEventListener("click", () => {
     const frame = document.createElement("iframe");
-    frame.title = "HariSuresh Motor Rewinding Works, V. Nagar, Rasipuram";
+    frame.title = "HariSuresh Motor Rewinding Works, V. Nagar 2, Rasipuram";
     frame.referrerPolicy = "no-referrer-when-downgrade";
     frame.allowFullscreen = true;
     frame.src = "https://www.google.com/maps?q=11.4638551,78.1953649&hl=en&z=18&output=embed";
